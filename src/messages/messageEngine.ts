@@ -5,15 +5,23 @@ export function interpolate(template: string, values: Record<string, string | nu
   return template.replace(/{{(\w+)}}/g, (_, key) => String(values[key] ?? "—"));
 }
 
-export function selectMessage(trigger: TriggerType, severity: number, context: Record<string, string | number | undefined>, history: Record<string, number>, now = Date.now()): GuardianMessage | undefined {
-  const eligible = defaultMessagesIt.filter((message) => {
+export function selectMessage(
+  trigger: TriggerType,
+  severity: number,
+  _context: Record<string, string | number | undefined>,
+  history: Record<string, number>,
+  now = Date.now(),
+  random: () => number = Math.random
+): GuardianMessage | undefined {
+  const forTrigger = defaultMessagesIt.filter((message) => message.trigger === trigger);
+  if (!forTrigger.length) return undefined;
+  const inRange = forTrigger.filter((message) => severity >= message.minSeverity && severity <= message.maxSeverity);
+  const cooled = inRange.filter((message) => {
     const seen = history[message.id] || 0;
-    const cooled = !message.cooldownMinutes || now - seen >= message.cooldownMinutes * 60_000;
-    return message.trigger === trigger && severity >= message.minSeverity && severity <= message.maxSeverity && cooled && (!message.requiresKnownPrice || context.price !== undefined);
+    return !message.cooldownMinutes || now - seen >= message.cooldownMinutes * 60_000;
   });
-  const candidates = eligible.length ? eligible : defaultMessagesIt.filter((message) => message.trigger === trigger);
-  if (!candidates.length) return undefined;
+  const candidates = cooled.length ? cooled : inRange.length ? inRange : forTrigger;
   const total = candidates.reduce((sum, item) => sum + (item.weight || 1), 0);
-  let roll = Math.random() * total;
+  let roll = random() * total;
   return candidates.find((item) => (roll -= item.weight || 1) <= 0) || candidates[0];
 }

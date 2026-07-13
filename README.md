@@ -1,21 +1,33 @@
 # Spendemon — Weird Shopping Guardian
 
-Estensione Firefox, Chrome e Chromium local-first che aggiunge una pausa intenzionale prima di un acquisto online. Non legge campi di pagamento, non invia dati a server e non può completare o annullare ordini.
+Estensione Firefox, Chrome e Chromium **local-first** che aggiunge una pausa intenzionale prima di un acquisto online. Non parla mai di soldi, non legge campi di pagamento, non invia dati a nessun server e non può completare o annullare ordini: si limita a chiederti *«lo vorresti anche domani?»* e a farti aspettare qualche secondo.
+
+## Cosa fa
+
+- **Su qualsiasi e-commerce.** Riconosce i pulsanti di *aggiungi al carrello*, *checkout* e *pagamento* dal loro testo (italiano e inglese), senza bisogno di un adattatore per sito. Amazon, Zalando e AliExpress hanno solo un rilevamento del titolo prodotto più preciso.
+- **Un momento di riflessione.** Al checkout compare Spendemon con una domanda secca **Sì / No** e un timer che sblocca il pulsante solo dopo qualche secondo (raddoppiati a tarda notte). Puoi *annullare*, *mettere in quarantena* o *continuare comunque*.
+- **Zero riferimenti al denaro.** Nessun prezzo, budget o statistica di spesa: solo quante volte hai evitato, rinviato o proseguito.
 
 ## Avvio
 
 ```bash
 npm install
-npm run build
+npm run build       # build di produzione (minificata) → dist/, dist-chromium/ e artifacts/*.zip
+npm run build:dev   # build con sourcemap, non minificata
 ```
 
-In Firefox: apri `about:debugging#/runtime/this-firefox`, scegli **Carica componente aggiuntivo temporaneo** e seleziona [`dist/manifest.json`](dist/manifest.json). Per un’installazione permanente o la pubblicazione su AMO, il pacchetto deve essere firmato da Mozilla.
+- **Firefox:** apri `about:debugging#/runtime/this-firefox`, scegli **Carica componente aggiuntivo temporaneo** e seleziona [`dist/manifest.json`](dist/manifest.json).
+- **Chrome / Chromium:** apri `chrome://extensions`, abilita la modalità sviluppatore, scegli **Carica estensione non pacchettizzata** e seleziona la cartella `dist-chromium/`.
 
-In Chrome: apri `chrome://extensions`, abilita la modalità sviluppatore, scegli **Carica estensione non pacchettizzata** e seleziona `dist/`.
+I due manifest differiscono solo per lo `background` (Firefox usa `scripts`, Chrome `service_worker`). Per la pubblicazione trovi gli zip pronti in `artifacts/` (AMO richiede comunque la firma di Mozilla).
+
+## Impostazioni
+
+L’unica cosa regolabile è il **timer** della pausa. La personalità è fissa (weird), la modalità di intervento è sempre alta. Dal popup puoi mettere in pausa il guardiano o ignorare il sito corrente; dalle opzioni gestisci animazioni, accessibilità, siti ignorati e cancellazione dati.
 
 ## Permessi
 
-`storage` conserva impostazioni, wishlist e statistiche esclusivamente nel profilo browser. `tabs` serve al popup per conoscere il sito aperto. L’estensione richiede accesso alle pagine HTTP/HTTPS per rilevare localmente pulsanti di acquisto su qualunque e-commerce. Non legge password, campi carta, iframe di pagamento o contenuti dei form e non invia dati a server esterni.
+`storage` conserva impostazioni, wishlist e statistiche esclusivamente nel profilo browser. `tabs` serve al popup per conoscere il sito aperto. L’accesso alle pagine HTTP/HTTPS serve a rilevare localmente i pulsanti di acquisto. Password, campi carta e iframe di pagamento sono sempre ignorati; nessun dato lascia il browser.
 
 ## Test
 
@@ -24,8 +36,10 @@ npm test
 npm run typecheck
 ```
 
-## Limiti noti
+## Note tecniche
 
-I selettori dei marketplace sono volutamente difensivi e possono richiedere aggiornamenti quando i siti cambiano. Un override riproduce il click una sola volta, ma i siti con flussi di pagamento completamente dentro iframe non vengono intercettati: i campi di pagamento sono sempre ignorati.
+- Il content script è volutamente leggero: classifica il **singolo pulsante cliccato** (nessuna scansione del DOM ad ogni click) e osserva solo il `body` con un debounce.
+- L’overlay vive in uno Shadow DOM chiuso, con focus-trap e rispetto di `prefers-reduced-motion`.
+- Un override riproduce il click una sola volta. I flussi di pagamento interamente dentro iframe non vengono intercettati, per scelta di sicurezza.
 
-Per aggiungere un sito, crea un adapter in `src/adapters/` che implementi `SiteAdapter`, quindi registralo in `src/adapters/index.ts` e aggiungi il suo dominio a manifest e impostazioni host.
+Per aggiungere un rilevamento più preciso su un sito, crea un adapter in `src/adapters/` che implementi `SiteAdapter` (`isProductPage` / `getProductInfo`) e registralo in `src/adapters/index.ts`. La classificazione dei pulsanti resta comunque universale.
