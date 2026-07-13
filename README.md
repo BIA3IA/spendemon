@@ -36,6 +36,25 @@ npm test
 npm run typecheck
 ```
 
+## Pubblicazione su Firefox (AMO)
+
+```bash
+npm run build       # genera dist/ e artifacts/spendemon-firefox-<versione>.zip
+npm run lint:ext    # validazione ufficiale Mozilla (deve dare 0 errori)
+```
+
+1. Crea un account su [addons.mozilla.org](https://addons.mozilla.org/developers/) (Developer Hub).
+2. **Invia** l’add-on caricando `artifacts/spendemon-firefox-<versione>.zip`. Scegli:
+   - **Listed** — pubblicato nello store, visibile a tutti (revisione automatica + eventuale revisione umana);
+   - **Unlisted** — solo firma, per distribuirlo da soli come `.xpi` (in alternativa: `npm run sign` con le API key AMO).
+3. **Codice sorgente (obbligatorio):** poiché il pacchetto contiene JS minificato/bundlato, AMO chiede di allegare i sorgenti con istruzioni di build riproducibili. Fornisci questo repository e indica:
+
+   > Ambiente: Node.js LTS. Build: `npm ci && npm run build`. L’output verificabile è la cartella `dist/` (identica al pacchetto caricato). Nessuna rete durante la build.
+
+4. Firefox **firma** l’add-on: senza firma non è installabile in modo permanente.
+
+Note per la revisione: i permessi ampi (`<all_urls>`) servono a rilevare i pulsanti di acquisto su qualunque e-commerce; l’estensione non raccoglie dati (`data_collection_permissions: none`) e non tocca password, campi carta o iframe di pagamento.
+
 ## Note tecniche
 
 - Il content script è volutamente leggero: classifica il **singolo pulsante cliccato** (nessuna scansione del DOM ad ogni click) e osserva solo il `body` con un debounce.

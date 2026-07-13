@@ -14,27 +14,21 @@ const TOAST_MS = 6000;
 const WHISPER_INTERVAL_MS = 4200;
 const WHISPER_FADE_MS = 180;
 
-const MODAL_HTML = (mascot: boolean) => `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sg-title" aria-describedby="sg-message">
-  ${mascot ? '<div class="eyes" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>' : ""}
-  <p class="brand">SPENDEMON <span>sta osservando</span></p>
-  <h1 id="sg-title"></h1>
-  <p class="message" id="sg-message"></p>
-  <div class="decision">
-    <p class="question">Pensaci bene. Lo vorresti anche domani?</p>
-    <div class="reflection-actions" role="group" aria-label="Risposta alla domanda">
-      <button class="answer yes" type="button">Sì</button>
-      <button class="answer no" type="button">No</button>
-    </div>
-  </div>
-  <p class="answer-note" aria-live="polite"></p>
-  <p class="countdown" aria-live="polite"></p>
-  <div class="actions">
-    <button class="cancel" type="button">Annulla acquisto</button>
-    <button class="defer" type="button">Metti in quarantena</button>
-    <button class="continue" type="button" disabled>Continua comunque</button>
-  </div>
-  <button class="close" type="button" aria-label="Chiudi la finestra">×</button>
-</div>`;
+/** Tiny hyperscript helper — builds DOM without innerHTML (AMO-safe). */
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string | boolean> = {},
+  children: (Node | string)[] = []
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === false) continue;
+    if (key === "class") node.className = value as string;
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...children);
+  return node;
+}
 
 export class OverlayManager {
   private host?: HTMLElement;
@@ -44,11 +38,10 @@ export class OverlayManager {
   showToast(message: string): void {
     this.remove();
     const root = this.mount();
-    const card = document.createElement("div");
-    card.className = "toast";
-    card.setAttribute("role", "status");
-    card.innerHTML = '<span class="toast-eye" aria-hidden="true"></span><span class="toast-text"></span>';
-    card.querySelector(".toast-text")!.textContent = `Spendemon — ${message}`;
+    const card = el("div", { class: "toast", role: "status" }, [
+      el("span", { class: "toast-eye", "aria-hidden": true }),
+      el("span", { class: "toast-text" }, [`Spendemon — ${message}`])
+    ]);
     root.append(card);
     requestAnimationFrame(() => card.classList.add("in"));
     window.setTimeout(() => this.remove(), TOAST_MS);
@@ -63,20 +56,38 @@ export class OverlayManager {
       !request.settings.reducedMotion &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const veil = document.createElement("section");
-    veil.className = `veil ${animate ? "alive" : "still"}`;
-    veil.setAttribute("role", "presentation");
-    veil.innerHTML = MODAL_HTML(request.settings.enableMascot);
-    root.append(veil);
+    const title = el("h1", { id: "sg-title" });
+    const messageField = el("p", { class: "message", id: "sg-message" });
+    const countdown = el("p", { class: "countdown", "aria-live": "polite" });
+    const answerNote = el("p", { class: "answer-note", "aria-live": "polite" });
+    const yesButton = el("button", { class: "answer yes", type: "button" }, ["Sì"]);
+    const noButton = el("button", { class: "answer no", type: "button" }, ["No"]);
+    const cancelButton = el("button", { class: "cancel", type: "button" }, ["Annulla acquisto"]);
+    const deferButton = el("button", { class: "defer", type: "button" }, ["Metti in quarantena"]);
+    const continueButton = el("button", { class: "continue", type: "button", disabled: true }, ["Continua comunque"]);
+    const closeButton = el("button", { class: "close", type: "button", "aria-label": "Chiudi la finestra" }, ["×"]);
 
-    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-    const title = $("#sg-title");
-    const messageField = $<HTMLElement>(".message");
-    const countdown = $(".countdown");
-    const answerNote = $(".answer-note");
-    const yesButton = $<HTMLButtonElement>(".answer.yes");
-    const noButton = $<HTMLButtonElement>(".answer.no");
-    const continueButton = $<HTMLButtonElement>(".continue");
+    const modal = el(
+      "div",
+      { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "sg-title", "aria-describedby": "sg-message" },
+      [
+        ...(request.settings.enableMascot
+          ? [el("div", { class: "eyes", "aria-hidden": true }, [el("span", { class: "eye" }), el("span", { class: "eye" })])]
+          : []),
+        el("p", { class: "brand" }, ["SPENDEMON ", el("span", {}, ["sta osservando"])]),
+        title,
+        messageField,
+        el("div", { class: "decision" }, [
+          el("p", { class: "question" }, ["Pensaci bene. Lo vorresti anche domani?"]),
+          el("div", { class: "reflection-actions", role: "group", "aria-label": "Risposta alla domanda" }, [yesButton, noButton])
+        ]),
+        answerNote,
+        countdown,
+        el("div", { class: "actions" }, [cancelButton, deferButton, continueButton]),
+        closeButton
+      ]
+    );
+    root.append(el("section", { class: `veil ${animate ? "alive" : "still"}`, role: "presentation" }, [modal]));
 
     title.textContent = nextPhrase();
     messageField.textContent = request.message;
@@ -131,9 +142,9 @@ export class OverlayManager {
 
     yesButton.onclick = () => { answer = "yes"; render(); };
     noButton.onclick = () => { answer = "no"; render(); };
-    $<HTMLButtonElement>(".cancel").onclick = () => { close(); request.onCancel(); };
-    $<HTMLButtonElement>(".close").onclick = () => { close(); request.onCancel(); };
-    $<HTMLButtonElement>(".defer").onclick = () => { close(); request.onDefer(); };
+    cancelButton.onclick = () => { close(); request.onCancel(); };
+    closeButton.onclick = () => { close(); request.onCancel(); };
+    deferButton.onclick = () => { close(); request.onDefer(); };
     continueButton.onclick = () => {
       if (continueButton.disabled) return;
       close();

@@ -7,7 +7,9 @@
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint:ext": "web-ext lint --source-dir dist",
+    "sign": "web-ext sign --source-dir dist --channel unlisted"
   },
   "dependencies": {
     "react": "^19.1.1",
