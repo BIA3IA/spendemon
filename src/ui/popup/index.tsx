@@ -26,7 +26,7 @@ function Popup() {
     <header><Brand /><h1 style={{ margin: "10px 0 4px", fontSize: 22 }}>{settings.enabled ? "Ti sta osservando." : "Sta dormendo."}</h1><p style={{ color: theme.muted, margin: 0 }}>Un guardiano locale contro le decisioni discutibili.</p></header>
 
     <section style={{ ...cardStyle, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-      <Stat label="Acquisti evitati" value={stats.avoidedCount} tone="positive" />
+      <Stat label="Acquisti evitati" value={stats.avoidedCount} positive />
       <Stat label="In quarantena" value={waiting} />
       <Stat label="Rinviati" value={stats.deferredCount} />
       <Stat label="Override" value={stats.overrideCount} />

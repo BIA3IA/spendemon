@@ -45,7 +45,7 @@ function Options() {
     <section style={cardStyle}>
       <h2 style={h2}>Statistiche locali</h2>
       <div style={{ display: "flex", gap: 26, margin: "10px 0 14px", flexWrap: "wrap" }}>
-        <Stat label="Evitati" value={state.stats.avoidedCount} tone="positive" />
+        <Stat label="Evitati" value={state.stats.avoidedCount} positive />
         <Stat label="Rinviati" value={state.stats.deferredCount} />
         <Stat label="Override" value={state.stats.overrideCount} />
       </div>

@@ -32,15 +32,8 @@ export function Toggle({ checked, onChange, children }: { checked: boolean; onCh
   return <button type="button" role="switch" aria-checked={checked} onClick={onChange} style={{ display: "flex", alignItems: "center", gap: 11, border: 0, padding: 0, background: "transparent", color: theme.text, font: "inherit", cursor: "pointer", textAlign: "left", width: "100%" }}><span aria-hidden="true" style={{ display: "inline-flex", flex: "0 0 auto", alignItems: "center", width: 40, height: 23, padding: 2, borderRadius: 99, background: checked ? theme.accent : "#2a1a3d", boxShadow: checked ? "0 0 12px rgba(174,121,255,.55)" : "inset 0 0 0 1px #4a3268", transition: "background .16s ease" }}><span style={{ width: 19, height: 19, borderRadius: "50%", background: "#fff", transform: `translateX(${checked ? 17 : 0}px)`, transition: "transform .16s ease", boxShadow: "0 1px 4px #100719" }} /></span><span>{children}</span></button>;
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
-  return <div role="group" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 4, border: `1px solid ${theme.border}`, borderRadius: 12, background: theme.panelSoft }}>{options.map((option) => {
-    const active = option.value === value;
-    return <button key={option.value} type="button" aria-pressed={active} onClick={() => onChange(option.value)} style={{ flex: "1 0 auto", border: `1px solid ${active ? theme.accentSoft : "transparent"}`, borderRadius: 9, padding: "7px 11px", background: active ? theme.accent : "transparent", color: active ? "#fff" : theme.muted, font: "inherit", fontWeight: 700, cursor: "pointer" }}>{option.label}</button>;
-  })}</div>;
-}
-
-export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "positive" | "muted" }) {
-  return <div><small style={{ color: theme.muted }}>{label}</small><strong style={{ display: "block", fontSize: 28, marginTop: 2, color: tone === "positive" ? theme.positive : theme.text }}>{value}</strong></div>;
+export function Stat({ label, value, positive = false }: { label: string; value: ReactNode; positive?: boolean }) {
+  return <div><small style={{ color: theme.muted }}>{label}</small><strong style={{ display: "block", fontSize: 28, marginTop: 2, color: positive ? theme.positive : theme.text }}>{value}</strong></div>;
 }
 
 export function mount(App: () => ReactNode): void { const element = document.getElementById("root"); if (element) createRoot(element).render(<App />); }

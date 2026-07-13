@@ -57,7 +57,7 @@ function Dashboard() {
     <h1 style={{ margin: "10px 0 0" }}>Decisioni messe in quarantena</h1>
 
     <section style={{ ...cardStyle, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 16 }}>
-      <Stat label="Evitati" value={state.stats.avoidedCount} tone="positive" />
+      <Stat label="Evitati" value={state.stats.avoidedCount} positive />
       <Stat label="Rinviati" value={state.stats.deferredCount} />
       <Stat label="In attesa" value={waiting.length} />
       <Stat label="Override" value={state.stats.overrideCount} />
