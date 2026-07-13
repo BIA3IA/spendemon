@@ -1,0 +1,10 @@
+import type { CSSProperties, ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { webext } from "../shared/webext";
+
+export const pageStyle: CSSProperties = { minWidth: 330, margin: 0, minHeight: "100vh", background: "#100719", color: "#f8efff", fontFamily: "system-ui, sans-serif" };
+export const cardStyle: CSSProperties = { border: "1px solid #62438c", borderRadius: 16, background: "#1b0d2b", padding: 16, marginTop: 12 };
+export function Button({ children, onClick, secondary = false, disabled = false }: { children: ReactNode; onClick?: () => void; secondary?: boolean; disabled?: boolean }) { return <button disabled={disabled} onClick={onClick} style={{ border: "1px solid #a979de", borderRadius: 9, padding: "9px 11px", color: "#fff", background: secondary ? "transparent" : "#7738b9", font: "inherit", fontWeight: 700, cursor: disabled ? "not-allowed" : "pointer" }}>{children}</button>; }
+export function Toggle({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) { return <button type="button" role="switch" aria-checked={checked} onClick={onChange} style={{ display: "flex", alignItems: "center", gap: 10, border: 0, padding: 0, background: "transparent", color: "#f8efff", font: "inherit", cursor: "pointer", textAlign: "left" }}><span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", width: 38, height: 22, padding: 2, borderRadius: 99, background: checked ? "#8d43db" : "#332045", boxShadow: checked ? "0 0 12px rgba(174,121,255,.55)" : "inset 0 0 0 1px #715190", transition: "background .16s ease" }}><span style={{ width: 18, height: 18, borderRadius: "50%", background: "#fff", transform: `translateX(${checked ? 16 : 0}px)`, transition: "transform .16s ease", boxShadow: "0 1px 4px #100719" }}/></span><span>{children}</span></button>; }
+export function mount(App: () => ReactNode): void { const element = document.getElementById("root"); if (element) createRoot(element).render(<App />); }
+export const send = <T,>(message: unknown): Promise<T> => webext.runtime.sendMessage(message) as Promise<T>;

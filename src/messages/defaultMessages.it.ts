@@ -1,0 +1,40 @@
+import type { GuardianMessage } from "../shared/types";
+
+const m = (id: string, trigger: GuardianMessage["trigger"], text: string, tone: GuardianMessage["tone"] = "weird"): GuardianMessage => ({ id, trigger, text, tone, minSeverity: 1, maxSeverity: 4, cooldownMinutes: 20, weight: 1 });
+
+export const defaultMessagesIt: GuardianMessage[] = [
+  m("view-1", "product_view", "Ti ho vista.", "subtle"),
+  m("view-2", "product_view", "Guardare non costa niente. Di solito è così che comincia."),
+  m("view-3", "product_view", "L’oggetto non sa ancora che lo desideri. Manteniamo così le cose."),
+  m("view-4", "product_view", "Hai aperto la scheda. Il rituale non è ancora irreversibile."),
+  m("cart-1", "add_to_cart", "“Sono solo {{price}}” è come iniziano quasi tutte le infestazioni.", "sarcastic"),
+  m("cart-2", "add_to_cart", "Il prodotto è entrato nel carrello. Anche il carrello ha preso nota di te."),
+  m("cart-3", "add_to_cart", "L’oggetto ora crede di avere una possibilità."),
+  m("cart-4", "add_to_cart", "Hai aggiunto qualcosa. La stanza ha perso un grado."),
+  m("open-1", "cart_open", "Il carrello è pieno. Curiosamente, continua ad avere fame."),
+  m("open-2", "cart_open", "La somma è corretta. È questo il problema."),
+  m("open-3", "cart_open", "Il carrello contiene {{cartTotal}} di decisioni non ancora difendibili."),
+  m("checkout-1", "checkout", "Ah. Quindi hai scelto il rituale completo.", "ominous"),
+  m("checkout-2", "checkout", "Il pulsante dice “Continua”. Non specifica verso cosa."),
+  m("checkout-3", "checkout", "C’è ancora tempo per fingere che questa scheda non sia mai esistita."),
+  m("payment-1", "payment", "Ultima domanda: vuoi davvero possedere l’oggetto, o vuoi soltanto essere posseduta dal processo d’acquisto?", "ominous"),
+  m("payment-2", "payment", "Il pagamento è pronto. Anche il pentimento."),
+  m("payment-3", "payment", "Non è un’offerta a tempo. È il tempo che ti offre un’ultima possibilità."),
+  m("payment-4", "payment", "Questo è l’ultimo pulsante. Stranamente, ha il tuo nome."),
+  m("exp-1", "expensive_item", "{{price}}. Ho controllato due volte. Purtroppo esiste davvero.", "financial"),
+  m("exp-2", "expensive_item", "Questa cifra ha abbastanza zeri da sviluppare una coscienza."),
+  m("cheap-1", "cheap_item", "“Costa poco” è il travestimento preferito delle spese ricorrenti.", "sarcastic"),
+  m("cheap-2", "cheap_item", "Solo {{price}}. Moltiplicato per tutte le volte che hai detto “solo”."),
+  m("late-1", "late_night", "Sono le {{hour}}. Il browser è sveglio. Il tuo giudizio forse no."),
+  m("late-2", "late_night", "Gli acquisti notturni maturano male alla luce del giorno."),
+  m("repeat-1", "repeat_visit", "Sei tornata. Anche {{productName}}.", "ominous"),
+  m("repeat-2", "repeat_visit", "Terza visita. Ora il prodotto pensa che sia una relazione."),
+  m("warn-1", "budget_warning", "Ti restano {{budgetRemaining}}. Il mese, invece, non è ancora finito.", "financial"),
+  m("warn-2", "budget_warning", "Il budget è ancora vivo. Non rendere la situazione simbolica."),
+  m("over-1", "budget_exceeded", "Hai superato il limite mensile. La porta dietro di te non c’era prima.", "ominous"),
+  m("over-2", "budget_exceeded", "Il mese ha ancora giorni. I soldi, meno."),
+  m("override-1", "override", "Hai premuto “Continua comunque”. Il “comunque” era la parte importante."),
+  m("override-2", "override", "Hai chiuso la finestra. Non me."),
+  m("saved-1", "purchase_avoided", "L’oggetto è stato messo in quarantena.", "horror_cute"),
+  m("saved-2", "purchase_avoided", "Hai risparmiato {{price}}. Nessun rituale necessario.", "financial")
+];
