@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Spendemon",
   "description": "A dark-cute guardian that adds a moment of reflection before an impulsive purchase.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "permissions": ["storage", "tabs"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "scripts": ["background.js"], "service_worker": "background.js" },

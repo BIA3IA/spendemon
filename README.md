@@ -4,6 +4,8 @@ Spendemon is a local-first browser extension for Firefox, Chrome, and Chromium. 
 
 Instead of telling you what to buy, it asks one useful question: **would you still want it tomorrow?**
 
+Available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/spendemon/).
+
 ## Screenshots
 
 ![Spendemon reflection overlay on a shopping cart page](docs/screenshots/popup.png)
