@@ -1,3 +1,4 @@
+import { getCopy } from "../shared/i18n";
 import type { ExtensionSettings } from "../shared/types";
 import { nextPhrase, randomPhrase } from "./phrases";
 
@@ -18,7 +19,7 @@ const WHISPER_FADE_MS = 180;
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string | boolean> = {},
-  children: (Node | string)[] = []
+  children: (Node | string)[] = [],
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -40,7 +41,7 @@ export class OverlayManager {
     const root = this.mount();
     const card = el("div", { class: "toast", role: "status" }, [
       el("span", { class: "toast-eye", "aria-hidden": true }),
-      el("span", { class: "toast-text" }, [`Spendemon — ${message}`])
+      el("span", { class: "toast-text" }, [`Spendemon — ${message}`]),
     ]);
     root.append(card);
     requestAnimationFrame(() => card.classList.add("in"));
@@ -55,41 +56,65 @@ export class OverlayManager {
       request.settings.enableAnimations &&
       !request.settings.reducedMotion &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const copy = getCopy(request.settings.language).overlay;
 
     const title = el("h1", { id: "sg-title" });
     const messageField = el("p", { class: "message", id: "sg-message" });
     const countdown = el("p", { class: "countdown", "aria-live": "polite" });
     const answerNote = el("p", { class: "answer-note", "aria-live": "polite" });
-    const yesButton = el("button", { class: "answer yes", type: "button" }, ["Sì"]);
-    const noButton = el("button", { class: "answer no", type: "button" }, ["No"]);
-    const cancelButton = el("button", { class: "cancel", type: "button" }, ["Annulla acquisto"]);
-    const deferButton = el("button", { class: "defer", type: "button" }, ["Metti in quarantena"]);
-    const continueButton = el("button", { class: "continue", type: "button", disabled: true }, ["Continua comunque"]);
-    const closeButton = el("button", { class: "close", type: "button", "aria-label": "Chiudi la finestra" }, ["×"]);
+    const yesButton = el("button", { class: "answer yes", type: "button" }, [copy.yes]);
+    const noButton = el("button", { class: "answer no", type: "button" }, [copy.no]);
+    const cancelButton = el("button", { class: "cancel", type: "button" }, [copy.cancel]);
+    const deferButton = el("button", { class: "defer", type: "button" }, [copy.defer]);
+    const continueButton = el("button", { class: "continue", type: "button", disabled: true }, [
+      copy.continue,
+    ]);
+    const closeButton = el("button", { class: "close", type: "button", "aria-label": copy.close }, [
+      "×",
+    ]);
 
     const modal = el(
       "div",
-      { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "sg-title", "aria-describedby": "sg-message" },
+      {
+        class: "modal",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "sg-title",
+        "aria-describedby": "sg-message",
+      },
       [
         ...(request.settings.enableMascot
-          ? [el("div", { class: "eyes", "aria-hidden": true }, [el("span", { class: "eye" }), el("span", { class: "eye" })])]
+          ? [
+              el("div", { class: "eyes", "aria-hidden": true }, [
+                el("span", { class: "eye" }),
+                el("span", { class: "eye" }),
+              ]),
+            ]
           : []),
-        el("p", { class: "brand" }, ["SPENDEMON ", el("span", {}, ["sta osservando"])]),
+        el("p", { class: "brand" }, ["SPENDEMON ", el("span", {}, [copy.watching])]),
         title,
         messageField,
         el("div", { class: "decision" }, [
-          el("p", { class: "question" }, ["Pensaci bene. Lo vorresti anche domani?"]),
-          el("div", { class: "reflection-actions", role: "group", "aria-label": "Risposta alla domanda" }, [yesButton, noButton])
+          el("p", { class: "question" }, [copy.question]),
+          el(
+            "div",
+            { class: "reflection-actions", role: "group", "aria-label": copy.answerGroup },
+            [yesButton, noButton],
+          ),
         ]),
         answerNote,
         countdown,
         el("div", { class: "actions" }, [cancelButton, deferButton, continueButton]),
-        closeButton
-      ]
+        closeButton,
+      ],
     );
-    root.append(el("section", { class: `veil ${animate ? "alive" : "still"}`, role: "presentation" }, [modal]));
+    root.append(
+      el("section", { class: `veil ${animate ? "alive" : "still"}`, role: "presentation" }, [
+        modal,
+      ]),
+    );
 
-    title.textContent = nextPhrase();
+    title.textContent = nextPhrase(request.settings.language);
     messageField.textContent = request.message;
 
     let answer: "yes" | "no" | undefined;
@@ -97,17 +122,11 @@ export class OverlayManager {
     let elapsed = seconds === 0;
 
     const render = () => {
-      countdown.textContent = elapsed
-        ? "Il sigillo è scaduto. La scelta è di nuovo tua."
-        : `Il pulsante si sblocca tra ${seconds} secondi.`;
+      countdown.textContent = elapsed ? copy.unlocked : copy.countdown(seconds);
       yesButton.classList.toggle("selected", answer === "yes");
       noButton.classList.toggle("selected", answer === "no");
       answerNote.textContent =
-        answer === "no"
-          ? "Allora niente scorciatoie. Puoi annullare o metterlo in quarantena."
-          : answer === "yes"
-            ? "Bene. Ora dimostralo al timer."
-            : "Rispondi prima di decidere.";
+        answer === "no" ? copy.answerNo : answer === "yes" ? copy.answerYes : copy.answerPrompt;
       continueButton.hidden = answer === "no";
       continueButton.disabled = answer !== "yes" || !elapsed;
     };
@@ -125,7 +144,10 @@ export class OverlayManager {
     // While open, drift through the phrase repertoire.
     const whisperTimer = animate
       ? window.setInterval(() => {
-          const next = randomPhrase(messageField.textContent || undefined);
+          const next = randomPhrase(
+            request.settings.language,
+            messageField.textContent || undefined,
+          );
           messageField.classList.add("changing");
           window.setTimeout(() => {
             messageField.textContent = next;
@@ -140,11 +162,26 @@ export class OverlayManager {
       this.remove();
     };
 
-    yesButton.onclick = () => { answer = "yes"; render(); };
-    noButton.onclick = () => { answer = "no"; render(); };
-    cancelButton.onclick = () => { close(); request.onCancel(); };
-    closeButton.onclick = () => { close(); request.onCancel(); };
-    deferButton.onclick = () => { close(); request.onDefer(); };
+    yesButton.onclick = () => {
+      answer = "yes";
+      render();
+    };
+    noButton.onclick = () => {
+      answer = "no";
+      render();
+    };
+    cancelButton.onclick = () => {
+      close();
+      request.onCancel();
+    };
+    closeButton.onclick = () => {
+      close();
+      request.onCancel();
+    };
+    deferButton.onclick = () => {
+      close();
+      request.onDefer();
+    };
     continueButton.onclick = () => {
       if (continueButton.disabled) return;
       close();

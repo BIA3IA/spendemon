@@ -9,7 +9,7 @@ const BASE_SCORE: Record<RiskContext["trigger"], number> = {
   repeat_visit: 1,
   late_night: 1,
   override: 1,
-  purchase_avoided: 0
+  purchase_avoided: 0,
 };
 
 /** Higher score = more reason to pause. Money plays no part; only behaviour does. */

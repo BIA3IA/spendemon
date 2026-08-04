@@ -1,7 +1,8 @@
-// Il repertorio di Spendemon: frasi strane, minacciose, inquietanti, che fanno dubitare.
-// Nessun riferimento al denaro. Vengono pescate in ordine casuale come titolo dell'overlay
-// e come sussurri che ruotano mentre la finestra è aperta.
-export const PHRASES: string[] = [
+import { ENGLISH_PHRASES } from "./phrases.en";
+import type { Language } from "../shared/types";
+
+// Spendemon's Italian repertoire. It is selected only when Italian is chosen in settings.
+const ITALIAN_PHRASES: string[] = [
   // L'oggetto ti osserva
   "L’oggetto ti ha guardata per primo.",
   "Vuole venire a casa con te. Chiediti perché.",
@@ -236,28 +237,62 @@ export const PHRASES: string[] = [
   "Aggiungi pure. Aggiungerò anch’io qualcosa al mio conteggio.",
   "Fai un bel respiro. I respiri, a differenza dei pacchi, non si accumulano.",
   "Questo desiderio ha le gambe corte. Aspetta e lo vedrai cadere.",
-  "Non riempire il silenzio con una scatola."
+  "Non riempire il silenzio con una scatola.",
 ];
 
-// Sacchetto mescolato: nessuna frase si ripete finché non sono uscite tutte.
-let bag: number[] = [];
-let last = -1;
-function shuffleInto(target: number[], random: () => number): void {
-  for (let i = 0; i < PHRASES.length; i++) target.push(i);
-  for (let i = target.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [target[i], target[j]] = [target[j], target[i]]; }
+/** The default English catalogue is exported for compatibility with existing consumers. */
+export const PHRASES = ENGLISH_PHRASES;
+
+const PHRASES_BY_LANGUAGE: Record<Language, string[]> = {
+  en: ENGLISH_PHRASES,
+  it: ITALIAN_PHRASES,
+};
+
+interface PhraseBag {
+  indexes: number[];
+  lastIndex: number;
 }
 
-export function nextPhrase(random: () => number = Math.random): string {
-  if (bag.length === 0) {
-    shuffleInto(bag, random);
-    if (bag.length > 1 && bag[bag.length - 1] === last) { const j = Math.floor(random() * (bag.length - 1)); [bag[bag.length - 1], bag[j]] = [bag[j], bag[bag.length - 1]]; }
+const bags: Record<Language, PhraseBag> = {
+  en: { indexes: [], lastIndex: -1 },
+  it: { indexes: [], lastIndex: -1 },
+};
+
+function shuffleInto(target: number[], length: number, random: () => number): void {
+  for (let i = 0; i < length; i++) target.push(i);
+  for (let i = target.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [target[i], target[j]] = [target[j], target[i]];
   }
-  const index = bag.pop()!; last = index; return PHRASES[index];
 }
 
-export function randomPhrase(exclude?: string, random: () => number = Math.random): string {
-  if (PHRASES.length === 1) return PHRASES[0];
-  let phrase = PHRASES[Math.floor(random() * PHRASES.length)];
-  if (phrase === exclude) phrase = PHRASES[(PHRASES.indexOf(phrase) + 1) % PHRASES.length];
+export function nextPhrase(language: Language = "en", random: () => number = Math.random): string {
+  const phrases = PHRASES_BY_LANGUAGE[language];
+  const bag = bags[language];
+
+  if (bag.indexes.length === 0) {
+    shuffleInto(bag.indexes, phrases.length, random);
+    if (bag.indexes.length > 1 && bag.indexes[bag.indexes.length - 1] === bag.lastIndex) {
+      const index = Math.floor(random() * (bag.indexes.length - 1));
+      [bag.indexes[bag.indexes.length - 1], bag.indexes[index]] = [
+        bag.indexes[index],
+        bag.indexes[bag.indexes.length - 1],
+      ];
+    }
+  }
+  const index = bag.indexes.pop()!;
+  bag.lastIndex = index;
+  return phrases[index];
+}
+
+export function randomPhrase(
+  language: Language = "en",
+  exclude?: string,
+  random: () => number = Math.random,
+): string {
+  const phrases = PHRASES_BY_LANGUAGE[language];
+  if (phrases.length === 1) return phrases[0];
+  let phrase = phrases[Math.floor(random() * phrases.length)];
+  if (phrase === exclude) phrase = phrases[(phrases.indexOf(phrase) + 1) % phrases.length];
   return phrase;
 }

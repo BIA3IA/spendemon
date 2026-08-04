@@ -1,8 +1,15 @@
 import { getAdapter } from "../adapters";
 import { classifyButton } from "../adapters/generic";
+import { getCopy } from "../shared/i18n";
 import { delayFor, riskScore, severityForRisk } from "../shared/risk";
 import { normalizeUrl } from "../shared/url";
-import type { AttemptAction, ExtensionSettings, Message, ProductInfo, TriggerType } from "../shared/types";
+import type {
+  AttemptAction,
+  ExtensionSettings,
+  Message,
+  ProductInfo,
+  TriggerType,
+} from "../shared/types";
 import { OverlayManager } from "./overlayManager";
 import { webext } from "../shared/webext";
 
@@ -27,10 +34,18 @@ webext.runtime.onMessage.addListener((message: { type?: string }) => {
 });
 
 const currentProduct = (): ProductInfo =>
-  adapter.getProductInfo() || { domain: location.hostname, url: location.href, normalizedUrl: normalizeUrl(location.href) };
+  adapter.getProductInfo() || {
+    domain: location.hostname,
+    url: location.href,
+    normalizedUrl: normalizeUrl(location.href),
+  };
 
 function isSensitive(target: Element): boolean {
-  return Boolean(target.closest('input[type="password"], input[autocomplete*="cc-"], iframe, [data-spendemon-root]'));
+  return Boolean(
+    target.closest(
+      'input[type="password"], input[autocomplete*="cc-"], iframe, [data-spendemon-root]',
+    ),
+  );
 }
 
 function isLateNight(): boolean {
@@ -40,13 +55,26 @@ function isLateNight(): boolean {
 }
 
 function isCartPage(): boolean {
-  return /\/(cart|bag|basket|carrello|checkout)(\/|$|\?)/i.test(location.pathname + location.search);
+  return /\/(cart|bag|basket|carrello|checkout)(\/|$|\?)/i.test(
+    location.pathname + location.search,
+  );
 }
 
-function record(trigger: TriggerType, action: AttemptAction, product = currentProduct()): Promise<unknown> {
+function record(
+  trigger: TriggerType,
+  action: AttemptAction,
+  product = currentProduct(),
+): Promise<unknown> {
   return send({
     type: "record-attempt",
-    attempt: { domain: product.domain, url: product.url, productName: product.name, trigger, action, sessionId }
+    attempt: {
+      domain: product.domain,
+      url: product.url,
+      productName: product.name,
+      trigger,
+      action,
+      sessionId,
+    },
   });
 }
 
@@ -54,9 +82,9 @@ async function messageFor(trigger: TriggerType, product: ProductInfo): Promise<s
   const response = await send<{ text?: string } | null>({
     type: "select-message",
     trigger,
-    context: { productName: product.name, hour: new Date().getHours(), domain: product.domain }
+    context: { productName: product.name, hour: new Date().getHours(), domain: product.domain },
   });
-  return response?.text || "Spendemon si è voltato verso di te.";
+  return response?.text || getCopy(settings.language).content.fallbackMessage;
 }
 
 // Re-fire a click we previously blocked, once.
@@ -68,7 +96,8 @@ function replay(element: HTMLElement): void {
 
 async function intercept(event: MouseEvent): Promise<void> {
   if (!settings?.enabled || event.defaultPrevented) return;
-  const target = event.target instanceof Element ? event.target.closest<HTMLElement>(CLICKABLE) : null;
+  const target =
+    event.target instanceof Element ? event.target.closest<HTMLElement>(CLICKABLE) : null;
   if (!target || bypass.has(target) || isSensitive(target)) return;
 
   const trigger = classifyButton(target);
@@ -85,7 +114,10 @@ async function intercept(event: MouseEvent): Promise<void> {
   event.preventDefault();
   event.stopImmediatePropagation();
 
-  const state = await send<{ stats: { overrideCount: number }; wishlist: { normalizedUrl: string; visitCount: number }[] }>({ type: "get-state" });
+  const state = await send<{
+    stats: { overrideCount: number };
+    wishlist: { normalizedUrl: string; visitCount: number }[];
+  }>({ type: "get-state" });
   const deferred = state.wishlist.find((item) => item.normalizedUrl === product.normalizedUrl);
   const late = isLateNight();
   const score = riskScore({
@@ -94,7 +126,7 @@ async function intercept(event: MouseEvent): Promise<void> {
     overrideCountInSession: state.stats.overrideCount,
     isLateNight: late,
     isKnownImpulseSite: adapter.id !== "generic",
-    isDeferredItem: Boolean(deferred)
+    isDeferredItem: Boolean(deferred),
   });
   const severity = severityForRisk(score, settings.severity);
   const delay = delayFor(settings.defaultDelaySeconds, severity >= 4 || late);
@@ -110,18 +142,22 @@ async function intercept(event: MouseEvent): Promise<void> {
     onDefer: async () => {
       await send({ type: "defer", product, waitHours: severity >= 4 ? 24 : 48 });
       await record(trigger, "deferred", product);
-      overlay.showToast("L’oggetto è in quarantena. Il sigillo non scade subito.");
+      overlay.showToast(getCopy(settings.language).content.deferredToast);
     },
     onCancel: async () => {
       await record(trigger, "avoided", product);
-      overlay.showToast("Acquisto evitato. La stanza ha ripreso a respirare.");
-    }
+      overlay.showToast(getCopy(settings.language).content.avoidedToast);
+    },
   });
 }
 
 async function scan(): Promise<void> {
   adapter = getAdapter();
-  if (!settings.enabled || settings.excludedDomains.some((domain) => location.hostname.includes(domain))) return;
+  if (
+    !settings.enabled ||
+    settings.excludedDomains.some((domain) => location.hostname.includes(domain))
+  )
+    return;
 
   const product = currentProduct();
   const cartPage = isCartPage();
@@ -137,7 +173,10 @@ async function scan(): Promise<void> {
 
   if (adapter.isProductPage()) {
     viewedKey = key;
-    const visit = await send<{ deferred?: boolean }>({ type: "visit-product", normalizedUrl: product.normalizedUrl });
+    const visit = await send<{ deferred?: boolean }>({
+      type: "visit-product",
+      normalizedUrl: product.normalizedUrl,
+    });
     const trigger: TriggerType = visit.deferred ? "repeat_visit" : "product_view";
     await record(trigger, "viewed", product);
     if (settings.severity >= 1) overlay.showToast(await messageFor(trigger, product));
@@ -156,7 +195,8 @@ async function init(): Promise<void> {
 
   // Observe only the body subtree, once it exists, to stay light on large SPAs.
   const observe = () => {
-    if (document.body) new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
+    if (document.body)
+      new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
   };
   if (document.body) observe();
   else document.addEventListener("DOMContentLoaded", observe, { once: true });
@@ -165,4 +205,6 @@ async function init(): Promise<void> {
   await scan();
 }
 
-void init().catch((error) => console.warn("[Spendemon] Content script non inizializzato", error));
+void init().catch((error) => {
+  console.warn("[Spendemon] Content script failed to initialize", error);
+});

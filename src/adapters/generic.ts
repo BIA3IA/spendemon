@@ -3,8 +3,10 @@ import type { ProductInfo, SiteAdapter, TriggerType } from "../shared/types";
 
 const BUTTON_TEXT: Record<"add" | "checkout" | "payment", RegExp> = {
   add: /aggiungi\s+(al\s+carrello|alla\s+borsa)|add\s+to\s+(cart|bag|basket)|buy\s+now|compra\s+ora|acquista\s+ora|metti\s+nel\s+carrello/i,
-  checkout: /checkout|procedi\s+(al\s+checkout|all['’]?ordine|al\s+pagamento)|proceed\s+to\s+checkout|vai\s+al\s+carrello|passa\s+alla\s+cassa|go\s+to\s+cart/i,
-  payment: /paga\s+ora|conferma\s+(l['’]?)?ordine|completa\s+(l['’]?)?ordine|pay\s+now|place\s+(your\s+)?order|confirm\s+(purchase|order)|acquista\s+e\s+paga|effettua\s+il\s+pagamento/i
+  checkout:
+    /checkout|procedi\s+(al\s+checkout|all['’]?ordine|al\s+pagamento)|proceed\s+to\s+checkout|vai\s+al\s+carrello|passa\s+alla\s+cassa|go\s+to\s+cart/i,
+  payment:
+    /paga\s+ora|conferma\s+(l['’]?)?ordine|completa\s+(l['’]?)?ordine|pay\s+now|place\s+(your\s+)?order|confirm\s+(purchase|order)|acquista\s+e\s+paga|effettua\s+il\s+pagamento/i,
 };
 
 /** The text we can read off a clickable element, across common labelling patterns. */
@@ -15,7 +17,7 @@ export function accessibleText(element: Element): string {
     element.getAttribute("title"),
     element.getAttribute("value"),
     element.getAttribute("data-testid"),
-    element.getAttribute("name")
+    element.getAttribute("name"),
   ]
     .filter(Boolean)
     .join(" ")
@@ -42,7 +44,7 @@ const NAME_SELECTORS = [
   "[data-product-name]",
   '[data-testid*="product-name" i]',
   '[class*="product-name" i]',
-  '[class*="product-title" i]'
+  '[class*="product-title" i]',
 ];
 
 function productName(): string | undefined {
@@ -60,10 +62,22 @@ export const genericAdapter: SiteAdapter = {
   id: "generic",
   domains: [],
   isProductPage: () =>
-    Boolean(document.querySelector('[itemtype*="Product"], [itemprop="price"], meta[property="og:type"][content="product"]')),
+    Boolean(
+      document.querySelector(
+        '[itemtype*="Product"], [itemprop="price"], meta[property="og:type"][content="product"]',
+      ),
+    ),
   getProductInfo: () => {
-    const name = document.querySelector('meta[property="og:title"]')?.getAttribute("content") || productName();
-    const imageUrl = document.querySelector('meta[property="og:image"]')?.getAttribute("content") || undefined;
-    return { name: name?.slice(0, 180), imageUrl, domain: location.hostname, url: location.href, normalizedUrl: normalizeUrl(location.href) };
-  }
+    const name =
+      document.querySelector('meta[property="og:title"]')?.getAttribute("content") || productName();
+    const imageUrl =
+      document.querySelector('meta[property="og:image"]')?.getAttribute("content") || undefined;
+    return {
+      name: name?.slice(0, 180),
+      imageUrl,
+      domain: location.hostname,
+      url: location.href,
+      normalizedUrl: normalizeUrl(location.href),
+    };
+  },
 };

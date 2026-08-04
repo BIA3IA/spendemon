@@ -1,8 +1,17 @@
+import { defaultMessagesEn } from "./defaultMessages.en";
 import { defaultMessagesIt } from "./defaultMessages.it";
-import type { GuardianMessage, TriggerType } from "../shared/types";
+import type { GuardianMessage, Language, TriggerType } from "../shared/types";
+
+const MESSAGES: Record<Language, GuardianMessage[]> = {
+  en: defaultMessagesEn,
+  it: defaultMessagesIt,
+};
 
 /** Replace {{name}} placeholders with values from the context. */
-export function interpolate(template: string, values: Record<string, string | number | undefined>): string {
+export function interpolate(
+  template: string,
+  values: Record<string, string | number | undefined>,
+): string {
   return template.replace(/{{(\w+)}}/g, (_, key) => String(values[key] ?? "—"));
 }
 
@@ -16,12 +25,15 @@ export function selectMessage(
   severity: number,
   history: Record<string, number>,
   now = Date.now(),
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  language: Language = "en",
 ): GuardianMessage | undefined {
-  const forTrigger = defaultMessagesIt.filter((message) => message.trigger === trigger);
+  const forTrigger = MESSAGES[language].filter((message) => message.trigger === trigger);
   if (!forTrigger.length) return undefined;
 
-  const inRange = forTrigger.filter((message) => severity >= message.minSeverity && severity <= message.maxSeverity);
+  const inRange = forTrigger.filter(
+    (message) => severity >= message.minSeverity && severity <= message.maxSeverity,
+  );
   const cooled = inRange.filter((message) => {
     const seen = history[message.id] || 0;
     return !message.cooldownMinutes || now - seen >= message.cooldownMinutes * 60_000;

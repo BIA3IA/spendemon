@@ -14,14 +14,33 @@ async function emit(outdir, transformManifest) {
   const manifest = transformManifest(structuredClone(pkg));
   await writeFile(`${outdir}/manifest.json`, JSON.stringify(manifest, null, 2));
   const common = {
-    outdir, bundle: true, target: "chrome110", jsx: "automatic",
-    sourcemap: dev, minify: !dev, legalComments: "none",
-    define: { "process.env.NODE_ENV": dev ? '"development"' : '"production"' }
+    outdir,
+    bundle: true,
+    target: "chrome110",
+    jsx: "automatic",
+    sourcemap: dev,
+    minify: !dev,
+    legalComments: "none",
+    define: { "process.env.NODE_ENV": dev ? '"development"' : '"production"' },
   };
   // Service worker + content script: classic IIFE, no shared chunks.
-  await build({ ...common, entryPoints: { background: "src/background/index.ts", content: "src/content/index.ts" }, format: "iife" });
+  await build({
+    ...common,
+    entryPoints: { background: "src/background/index.ts", content: "src/content/index.ts" },
+    format: "iife",
+  });
   // Extension pages: ES modules with code-splitting so React is shared across popup/options/dashboard.
-  await build({ ...common, entryPoints: { popup: "src/ui/popup/index.tsx", options: "src/ui/options/index.tsx", dashboard: "src/ui/dashboard/index.tsx" }, format: "esm", splitting: true, chunkNames: "chunks/[name]-[hash]" });
+  await build({
+    ...common,
+    entryPoints: {
+      popup: "src/ui/popup/index.tsx",
+      options: "src/ui/options/index.tsx",
+      dashboard: "src/ui/dashboard/index.tsx",
+    },
+    format: "esm",
+    splitting: true,
+    chunkNames: "chunks/[name]-[hash]",
+  });
 }
 
 // Firefox: background.scripts + gecko settings.
@@ -41,7 +60,9 @@ if (!dev) {
   await mkdir("artifacts", { recursive: true });
   const version = pkg.version;
   await run("zip", ["-rq", `../artifacts/spendemon-firefox-${version}.zip`, "."], { cwd: "dist" });
-  await run("zip", ["-rq", `../artifacts/spendemon-chromium-${version}.zip`, "."], { cwd: "dist-chromium" });
+  await run("zip", ["-rq", `../artifacts/spendemon-chromium-${version}.zip`, "."], {
+    cwd: "dist-chromium",
+  });
   console.log(`Built dist/ + dist-chromium/ and packaged artifacts/ (v${version}).`);
 } else {
   console.log("Built dist/ + dist-chromium/ (dev: sourcemaps, not minified).");

@@ -8,7 +8,7 @@ import {
   recordAttempt,
   resetProgress,
   updateSettings,
-  updateWishlist
+  updateWishlist,
 } from "../storage/storageService";
 import { normalizeUrl } from "../shared/url";
 import type { DeferredPurchase, Message, ProductInfo, TriggerType } from "../shared/types";
@@ -63,7 +63,7 @@ async function defer(product: ProductInfo, waitHours: number) {
     addedAt: now.toISOString(),
     unlockAt: new Date(now.getTime() + waitHours * HOUR_MS).toISOString(),
     status: "waiting",
-    visitCount: 0
+    visitCount: 0,
   };
   const state = await deferPurchase(item);
   await recordAttempt({
@@ -72,14 +72,24 @@ async function defer(product: ProductInfo, waitHours: number) {
     productName: item.productName,
     trigger: "checkout",
     action: "deferred",
-    sessionId: "background"
+    sessionId: "background",
   });
   return { state, item };
 }
 
-async function pickMessage(trigger: TriggerType, context: Record<string, string | number | undefined>) {
+async function pickMessage(
+  trigger: TriggerType,
+  context: Record<string, string | number | undefined>,
+) {
   const state = await getState();
-  const selected = selectMessage(trigger, state.settings.severity, state.messageHistory);
+  const selected = selectMessage(
+    trigger,
+    state.settings.severity,
+    state.messageHistory,
+    Date.now(),
+    Math.random,
+    state.settings.language,
+  );
   if (!selected) return null;
   await noteMessage(selected.id);
   return { ...selected, text: interpolate(selected.text, context) };

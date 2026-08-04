@@ -1,4 +1,5 @@
 export type SeverityLevel = 0 | 1 | 2 | 3 | 4;
+export type Language = "en" | "it";
 export type MessageTone = "subtle" | "sarcastic" | "weird" | "ominous" | "horror_cute" | "meta";
 export type TriggerType =
   | "product_view"
@@ -47,6 +48,7 @@ export interface GuardianMessage {
 
 export interface ExtensionSettings {
   enabled: boolean;
+  language: Language;
   severity: SeverityLevel;
   defaultDelaySeconds: number;
   lateNightFromHour: number;
@@ -114,12 +116,17 @@ export type Message =
   | { type: "defer"; product: ProductInfo; waitHours: number }
   | { type: "update-wishlist"; id: string; status: DeferredPurchase["status"] }
   | { type: "visit-product"; normalizedUrl: string }
-  | { type: "select-message"; trigger: TriggerType; context: Record<string, string | number | undefined> }
+  | {
+      type: "select-message";
+      trigger: TriggerType;
+      context: Record<string, string | number | undefined>;
+    }
   | { type: "reset-progress" }
   | { type: "delete-all-data" };
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   enabled: true,
+  language: "en",
   severity: 4,
   defaultDelaySeconds: 30,
   lateNightFromHour: 23,
@@ -128,5 +135,5 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   enableMascot: true,
   enableAnimations: true,
   reducedMotion: false,
-  localOnly: true
+  localOnly: true,
 };

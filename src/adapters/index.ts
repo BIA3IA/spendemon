@@ -8,5 +8,8 @@ const adapters = [amazonAdapter, zalandoAdapter, aliexpressAdapter];
 
 /** Site-specific adapter for the host, or the universal generic one. */
 export function getAdapter(hostname = location.hostname): SiteAdapter {
-  return adapters.find((adapter) => adapter.domains.some((domain) => hostname.includes(domain))) || genericAdapter;
+  return (
+    adapters.find((adapter) => adapter.domains.some((domain) => hostname.includes(domain))) ||
+    genericAdapter
+  );
 }

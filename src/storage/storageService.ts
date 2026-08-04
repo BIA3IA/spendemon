@@ -4,14 +4,19 @@ import {
   type ExtensionSettings,
   type GuardianState,
   type PurchaseAttempt,
-  type Stats
+  type Stats,
 } from "../shared/types";
 import { safeUrl } from "../shared/url";
 import { webext } from "../shared/webext";
 
 const KEY = "spendemon-state";
 const MAX_ATTEMPTS = 1000;
-const EMPTY_STATS: Stats = { avoidedCount: 0, deferredCount: 0, continuedCount: 0, overrideCount: 0 };
+const EMPTY_STATS: Stats = {
+  avoidedCount: 0,
+  deferredCount: 0,
+  continuedCount: 0,
+  overrideCount: 0,
+};
 
 const fresh = (): GuardianState => ({
   version: 1,
@@ -19,7 +24,7 @@ const fresh = (): GuardianState => ({
   attempts: [],
   wishlist: [],
   messageHistory: {},
-  stats: { ...EMPTY_STATS }
+  stats: { ...EMPTY_STATS },
 });
 
 function storage(): chrome.storage.StorageArea {
@@ -30,7 +35,10 @@ function storage(): chrome.storage.StorageArea {
 let chain: Promise<unknown> = Promise.resolve();
 function withLock<T>(task: () => Promise<T>): Promise<T> {
   const run = chain.then(task, task);
-  chain = run.then(() => undefined, () => undefined);
+  chain = run.then(
+    () => undefined,
+    () => undefined,
+  );
   return run;
 }
 
@@ -45,7 +53,7 @@ export async function getState(): Promise<GuardianState> {
     stats: { ...EMPTY_STATS, ...stored.stats },
     attempts: stored.attempts || [],
     wishlist: stored.wishlist || [],
-    messageHistory: stored.messageHistory || {}
+    messageHistory: stored.messageHistory || {},
   };
 }
 
@@ -69,13 +77,15 @@ export function updateSettings(change: Partial<ExtensionSettings>): Promise<Guar
   });
 }
 
-export function recordAttempt(input: Omit<PurchaseAttempt, "id" | "timestamp">): Promise<GuardianState> {
+export function recordAttempt(
+  input: Omit<PurchaseAttempt, "id" | "timestamp">,
+): Promise<GuardianState> {
   return mutate((state) => {
     const attempt: PurchaseAttempt = {
       ...input,
       url: input.url ? safeUrl(input.url) : undefined,
       id: crypto.randomUUID(),
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
     state.attempts.unshift(attempt);
     state.attempts = state.attempts.slice(0, MAX_ATTEMPTS);
@@ -89,19 +99,27 @@ export function recordAttempt(input: Omit<PurchaseAttempt, "id" | "timestamp">):
 
 export function deferPurchase(item: DeferredPurchase): Promise<GuardianState> {
   return mutate((state) => {
-    state.wishlist = [item, ...state.wishlist.filter(({ normalizedUrl }) => normalizedUrl !== item.normalizedUrl)];
+    state.wishlist = [
+      item,
+      ...state.wishlist.filter(({ normalizedUrl }) => normalizedUrl !== item.normalizedUrl),
+    ];
     state.stats.deferredCount++;
   });
 }
 
-export function updateWishlist(id: string, status: DeferredPurchase["status"]): Promise<GuardianState> {
+export function updateWishlist(
+  id: string,
+  status: DeferredPurchase["status"],
+): Promise<GuardianState> {
   return mutate((state) => {
     const item = state.wishlist.find((entry) => entry.id === id);
     if (item) item.status = status;
   });
 }
 
-export function incrementVisit(normalizedUrl: string): Promise<{ deferred: boolean; visitCount: number }> {
+export function incrementVisit(
+  normalizedUrl: string,
+): Promise<{ deferred: boolean; visitCount: number }> {
   return withLock(async () => {
     const state = await getState();
     const item = state.wishlist.find((entry) => entry.normalizedUrl === normalizedUrl);

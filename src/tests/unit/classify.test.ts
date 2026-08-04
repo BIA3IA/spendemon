@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { classifyButton } from "../../adapters/generic";
 
 const el = (text: string, attrs: Record<string, string> = {}) =>
-  ({ textContent: text, getAttribute: (key: string) => attrs[key] ?? null } as unknown as Element);
+  ({ textContent: text, getAttribute: (key: string) => attrs[key] ?? null }) as unknown as Element;
 
 describe("classifyButton", () => {
   it("recognises add-to-cart across languages and sites", () => {
