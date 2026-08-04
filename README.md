@@ -1,15 +1,19 @@
-# Spendemon — Weird Shopping Guardian
+# Spendemon
 
 Spendemon is a local-first browser extension for Firefox, Chrome, and Chromium. It introduces a deliberate pause before an online purchase, without tracking money, collecting personal data, or touching payment details.
 
 Instead of telling you what to buy, it asks one useful question: **would you still want it tomorrow?**
+
+## Screenshots
+
+![Spendemon reflection overlay on a shopping cart page](docs/screenshots/popup.png)
 
 ## Highlights
 
 - **Works across online shops.** Purchase-intent buttons are classified locally from their accessible text in Italian and English. Amazon, Zalando, and AliExpress also have more precise product-title detection.
 - **Creates a moment of reflection.** Checkout and payment actions open a short, accessible dialog with a yes/no reflection, a configurable delay, and clear choices to cancel, defer, or continue.
 - **Keeps a local quarantine list.** An item can be put aside for 24 or 48 hours and revisited later from the dashboard.
-- **Never tracks spending.** There are no prices, budgets, spending totals, or purchase recommendations—only decisions avoided, deferred, or continued.
+- **Never tracks spending.** There are no prices, budgets, spending totals, or purchase recommendations. Only decisions avoided, deferred, or continued.
 - **Respects privacy by design.** All data stays in the browser profile. Password fields, card fields, and payment iframes are ignored.
 
 ## Install for development
@@ -23,9 +27,9 @@ npm run build
 
 The production build creates:
 
-- `dist/` — Firefox extension bundle
-- `dist-chromium/` — Chrome and Chromium extension bundle
-- `artifacts/` — versioned ZIP archives for distribution
+- `dist/`: Firefox extension bundle
+- `dist-chromium/`: Chrome and Chromium extension bundle
+- `artifacts/`: versioned ZIP archives for distribution
 
 ### Load the extension
 

@@ -104,7 +104,7 @@ async function intercept(event: MouseEvent): Promise<void> {
   if (!trigger) return;
   const product = currentProduct();
 
-  // Adding to cart is only a gentle nudge — never blocks.
+  // Adding to cart is only a gentle nudge, so it never blocks the click.
   if (trigger === "add_to_cart") {
     await record(trigger, "added_to_cart", product);
     if (settings.severity >= 1) overlay.showToast(await messageFor(trigger, product));

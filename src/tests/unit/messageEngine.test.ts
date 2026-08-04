@@ -8,8 +8,8 @@ describe("message engine", () => {
       "Sei tornata, lampada.",
     ));
 
-  it("keeps placeholders that have no value as a dash", () =>
-    expect(interpolate("Ciao {{productName}}", {})).toBe("Ciao —"));
+  it("uses a readable fallback for placeholders with no value", () =>
+    expect(interpolate("Hello {{productName}}", {})).toBe("Hello that item"));
 
   it("respects cooldown and chooses another eligible message", () => {
     const selected = selectMessage(

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Spendemon — Weird Shopping Guardian",
+  "name": "Spendemon",
   "description": "A dark-cute guardian that adds a moment of reflection before an impulsive purchase.",
   "version": "0.1.0",
   "permissions": ["storage", "tabs"],

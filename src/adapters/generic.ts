@@ -28,7 +28,7 @@ export function accessibleText(element: Element): string {
 
 /**
  * Classify a single clicked element as a purchase intent. This is O(1) per click
- * — no DOM scans — so it stays light on any site.
+ * There are no DOM scans, so it stays light on any site.
  */
 export function classifyButton(element: Element): TriggerType | undefined {
   const text = accessibleText(element);

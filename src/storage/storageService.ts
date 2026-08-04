@@ -61,7 +61,7 @@ export async function saveState(state: GuardianState): Promise<void> {
   await storage().set({ [KEY]: state });
 }
 
-/** Load, apply a mutation, and persist — atomically with respect to other calls. */
+/** Load, apply a mutation, and persist atomically with respect to other calls. */
 function mutate(apply: (state: GuardianState) => void): Promise<GuardianState> {
   return withLock(async () => {
     const state = await getState();

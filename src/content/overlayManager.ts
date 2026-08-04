@@ -15,7 +15,7 @@ const TOAST_MS = 6000;
 const WHISPER_INTERVAL_MS = 4200;
 const WHISPER_FADE_MS = 180;
 
-/** Tiny hyperscript helper — builds DOM without innerHTML (AMO-safe). */
+/** Tiny hyperscript helper that builds DOM without innerHTML. */
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string | boolean> = {},
@@ -41,7 +41,7 @@ export class OverlayManager {
     const root = this.mount();
     const card = el("div", { class: "toast", role: "status" }, [
       el("span", { class: "toast-eye", "aria-hidden": true }),
-      el("span", { class: "toast-text" }, [`Spendemon — ${message}`]),
+      el("span", { class: "toast-text" }, [`Spendemon: ${message}`]),
     ]);
     root.append(card);
     requestAnimationFrame(() => card.classList.add("in"));

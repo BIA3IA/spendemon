@@ -243,7 +243,7 @@ function Dashboard() {
             {new Date(attempt.timestamp).toLocaleString(
               state.settings.language === "en" ? "en-GB" : "it-IT",
             )}{" "}
-            —{" "}
+            ·{" "}
             <strong style={{ color: theme.text }}>{copy.dashboard.actions[attempt.action]}</strong>
             {attempt.productName ? ` · ${attempt.productName}` : ""}
           </p>
