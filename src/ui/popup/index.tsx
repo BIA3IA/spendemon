@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCopy } from "../../shared/i18n";
-import { isExcluded } from "../../shared/settings";
+import { covers, isExcluded } from "../../shared/settings";
 import type { ExtensionSettings, GuardianState } from "../../shared/types";
 import { Brand, Button, cardStyle, mount, pageStyle, send, Stat, theme } from "../shared";
 import { useGuardianState } from "../useGuardianState";
@@ -79,7 +79,7 @@ function Popup() {
             onClick={() =>
               void update({
                 excludedDomains: sitePaused
-                  ? settings.excludedDomains.filter((item) => item !== domain)
+                  ? settings.excludedDomains.filter((item) => !covers(item, domain))
                   : [...settings.excludedDomains, domain],
               })
             }

@@ -14,6 +14,12 @@ describe("isWatching", () => {
     expect(isWatching(settings, "other.example")).toBe(true);
   });
 
+  it("keeps watching sites whose name only contains an excluded domain", () => {
+    const settings = { ...DEFAULT_SETTINGS, excludedDomains: ["x.example"] };
+    expect(isWatching(settings, "netflix.example")).toBe(true);
+    expect(isWatching(settings, "x.example.shop")).toBe(true);
+  });
+
   it("stays off everywhere while paused", () => {
     expect(isWatching({ ...DEFAULT_SETTINGS, enabled: false }, "shop.example")).toBe(false);
   });
