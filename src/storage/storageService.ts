@@ -9,7 +9,7 @@ import {
 import { safeUrl } from "../shared/url";
 import { webext } from "../shared/webext";
 
-const KEY = "spendemon-state";
+export const STATE_KEY = "spendemon-state";
 const MAX_ATTEMPTS = 1000;
 const EMPTY_STATS: Stats = {
   avoidedCount: 0,
@@ -43,8 +43,8 @@ function withLock<T>(task: () => Promise<T>): Promise<T> {
 }
 
 export async function getState(): Promise<GuardianState> {
-  const result = await storage().get(KEY);
-  const stored = result[KEY] as Partial<GuardianState> | undefined;
+  const result = await storage().get(STATE_KEY);
+  const stored = result[STATE_KEY] as Partial<GuardianState> | undefined;
   if (!stored || stored.version !== 1) return fresh();
   return {
     ...fresh(),
@@ -58,7 +58,7 @@ export async function getState(): Promise<GuardianState> {
 }
 
 export async function saveState(state: GuardianState): Promise<void> {
-  await storage().set({ [KEY]: state });
+  await storage().set({ [STATE_KEY]: state });
 }
 
 /** Load, apply a mutation, and persist atomically with respect to other calls. */
@@ -150,6 +150,6 @@ export function resetProgress(): Promise<GuardianState> {
 /** Wipe everything, including settings. */
 export function clearData(): Promise<void> {
   return withLock(async () => {
-    await storage().remove(KEY);
+    await storage().remove(STATE_KEY);
   });
 }
