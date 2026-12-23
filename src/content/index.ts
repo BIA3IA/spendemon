@@ -2,14 +2,17 @@ import { getAdapter } from "../adapters";
 import { classifyButton } from "../adapters/generic";
 import { getCopy } from "../shared/i18n";
 import { delayFor, riskScore, severityForRisk } from "../shared/risk";
+import { isWatching } from "../shared/settings";
 import { normalizeUrl } from "../shared/url";
-import type {
-  AttemptAction,
-  ExtensionSettings,
-  Message,
-  ProductInfo,
-  TriggerType,
+import {
+  DEFAULT_SETTINGS,
+  type AttemptAction,
+  type ExtensionSettings,
+  type Message,
+  type ProductInfo,
+  type TriggerType,
 } from "../shared/types";
+import { STATE_KEY } from "../storage/storageService";
 import { OverlayManager } from "./overlayManager";
 import { webext } from "../shared/webext";
 
@@ -31,6 +34,12 @@ webext.runtime.onMessage.addListener((message: { type?: string }) => {
   if (message?.type === "spendemon-ping") {
     return Promise.resolve({ ready: Boolean(settings), domain: location.hostname });
   }
+});
+
+// Pausing or ignoring the site from the popup applies to tabs that are already open.
+webext.storage.onChanged.addListener((changes) => {
+  const change = changes[STATE_KEY];
+  if (change) settings = { ...DEFAULT_SETTINGS, ...change.newValue?.settings };
 });
 
 const currentProduct = (): ProductInfo =>
@@ -95,7 +104,7 @@ function replay(element: HTMLElement): void {
 }
 
 async function intercept(event: MouseEvent): Promise<void> {
-  if (!settings?.enabled || event.defaultPrevented) return;
+  if (!settings || !isWatching(settings, location.hostname) || event.defaultPrevented) return;
   const target =
     event.target instanceof Element ? event.target.closest<HTMLElement>(CLICKABLE) : null;
   if (!target || bypass.has(target) || isSensitive(target)) return;
@@ -153,11 +162,7 @@ async function intercept(event: MouseEvent): Promise<void> {
 
 async function scan(): Promise<void> {
   adapter = getAdapter();
-  if (
-    !settings.enabled ||
-    settings.excludedDomains.some((domain) => location.hostname.includes(domain))
-  )
-    return;
+  if (!isWatching(settings, location.hostname)) return;
 
   const product = currentProduct();
   const cartPage = isCartPage();

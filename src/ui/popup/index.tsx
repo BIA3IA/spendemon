@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCopy } from "../../shared/i18n";
+import { isExcluded } from "../../shared/settings";
 import type { ExtensionSettings, GuardianState } from "../../shared/types";
 import { Brand, Button, cardStyle, mount, pageStyle, send, Stat, theme } from "../shared";
 import { useGuardianState } from "../useGuardianState";
@@ -30,9 +31,7 @@ function Popup() {
   const copy = getCopy(settings.language);
   const update = async (change: Partial<ExtensionSettings>) =>
     setState(await send<GuardianState>({ type: "update-settings", settings: change }));
-  const sitePaused = Boolean(
-    domain && settings.excludedDomains.some((item) => domain.includes(item)),
-  );
+  const sitePaused = Boolean(domain && isExcluded(settings, domain));
   const waiting = state.wishlist.filter((item) => item.status === "waiting").length;
   return (
     <main style={{ ...pageStyle, minHeight: 0, padding: 18 }}>
