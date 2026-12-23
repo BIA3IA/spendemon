@@ -1,127 +1,81 @@
 # Spendemon
 
-Spendemon is a local-first browser extension for Firefox, Chrome, and Chromium. It introduces a deliberate pause before an online purchase, without tracking money, collecting personal data, or touching payment details.
+A small demon that lives in your browser and gets between you and the checkout button. It asks one thing: would you still want this tomorrow?
 
-Instead of telling you what to buy, it asks one useful question: **would you still want it tomorrow?**
+![Clicking "Proceed to checkout" on a made-up mug shop opens the Spendemon dialog, which asks for a yes or no while a countdown keeps "Continue anyway" locked](docs/screenshots/overlay.webp)
 
-Available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/spendemon/).
+It runs on Firefox, Chrome and Chromium, and you can [get it from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/spendemon/).
 
-## Screenshots
+## What it does to your shopping
 
-![Spendemon reflection overlay on a shopping cart page](docs/screenshots/popup.png)
+When you click something that looks like checkout or payment, the click is held and a dialog opens. "Continue anyway" stays locked until you answer Yes and the timer runs out (30 seconds unless you change it, doubled late at night or when a purchase looks especially impulsive). Answer No and the button goes away. You can also cancel, or put the thing in quarantine, for 48 hours, or 24 when the risk score is at its highest. If you do continue, your original click is replayed once.
 
-## Highlights
+"Add to cart" and "Buy now" are left alone. The demon just takes note and leaves a small remark in passing.
 
-- **Works across online shops.** Purchase-intent buttons are classified locally from their accessible text in Italian and English. Amazon, Zalando, and AliExpress also have more precise product-title detection.
-- **Creates a moment of reflection.** Checkout and payment actions open a short, accessible dialog with a yes/no reflection, a configurable delay, and clear choices to cancel, defer, or continue.
-- **Keeps a local quarantine list.** An item can be put aside for 24 or 48 hours and revisited later from the dashboard.
-- **Never tracks spending.** There are no prices, budgets, spending totals, or purchase recommendations. Only decisions avoided, deferred, or continued.
-- **Respects privacy by design.** All data stays in the browser profile. Password fields, card fields, and payment iframes are ignored.
+It reads button labels in Italian and English, so it isn't tied to a list of shops. Amazon, Zalando and AliExpress get better product-title detection.
 
-## Install for development
+## The paper trail
 
-Requirements: a current Node.js LTS release and npm.
+The popup counts what you avoided, deferred and pushed through anyway. There are no prices or totals anywhere: Spendemon has no idea how much you spend and doesn't want to.
 
-```bash
-npm install
-npm run build
-```
+<img src="docs/screenshots/popup.webp" width="366" alt="Spendemon popup with counters for avoided, quarantined, deferred and overridden purchases, and a button to pause the guardian">
 
-The production build creates:
+The archive is where quarantined things wait, with a 14-day chart and the history of your decisions. The items below are invented, although I'd consider the dragon hat.
 
-- `dist/`: Firefox extension bundle
-- `dist-chromium/`: Chrome and Chromium extension bundle
-- `artifacts/`: versioned ZIP archives for distribution
-
-### Load the extension
-
-**Firefox**
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Select **Load Temporary Add-on**.
-3. Choose `dist/manifest.json`.
-
-**Chrome or Chromium**
-
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Select **Load unpacked** and choose `dist-chromium/`.
-
-## Development workflow
-
-```bash
-npm run build:dev     # development build with sourcemaps
-npm run format        # format source code and project files
-npm run format:check  # verify formatting without changing files
-npm run typecheck     # run the TypeScript compiler
-npm test              # run the Vitest unit suite
-```
-
-Run the full local verification before sharing a change:
-
-```bash
-npm run format:check && npm run typecheck && npm test && npm run build:dev
-```
-
-## How it works
-
-1. A lightweight content script watches for clicks on likely purchase buttons.
-2. It classifies the clicked button as add-to-cart, checkout, or payment intent.
-3. Add-to-cart receives a non-blocking nudge. Checkout and payment can show the reflection overlay.
-4. The background worker stores settings, decision history, message cooldowns, and deferred items in `browser.storage.local` / `chrome.storage.local`.
-5. The dashboard and popup read the same local state; no request is sent to an external service.
-
-The overlay is mounted in a closed Shadow DOM to avoid style conflicts with the shop, traps keyboard focus while it is open, and respects `prefers-reduced-motion`.
+![Spendemon archive with three items in quarantine, among them a hat for a very small dragon, followed by the recent history](docs/screenshots/dashboard.webp)
 
 ## Privacy and permissions
 
-Spendemon is intentionally local-only.
+Everything stays in the browser profile (`storage.local`). No telemetry, no analytics, no requests to any service. It doesn't read password fields, card fields or payment iframes, and it can't submit, cancel or change an order. Payment flows embedded in iframes are left untouched.
 
-| Permission             | Why it is needed                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `storage`              | Stores settings, the deferred-item list, message history, and local decision statistics.    |
-| `tabs`                 | Lets the popup identify the active tab and confirm whether the content script is available. |
-| HTTP/HTTPS host access | Lets the content script detect purchase intent locally on supported web pages.              |
+| Permission             | Why                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `storage`              | Settings, quarantined items, message history and decision counts                      |
+| `tabs`                 | The popup checks the active tab to see whether the content script is available there  |
+| HTTP/HTTPS host access | The content script has to see the page's buttons to know which one is about to buy it |
 
-The extension does not send telemetry or analytics. It does not read password fields, card fields, or payment iframes, and it cannot submit, cancel, or alter an order.
+## Run it from source
 
-## Project structure
-
-```text
-src/
-  adapters/    Site-specific product-page detection and generic button classification
-  background/  Message routing and deferred-item creation
-  content/     Click interception and the Shadow DOM overlay
-  messages/    Italian message catalogue and selection engine
-  shared/      Types, risk scoring, URL handling, and browser API wrapper
-  storage/     Serialised local-state mutations
-  ui/          Popup, settings page, dashboard, and shared UI primitives
-  tests/       Vitest unit tests
-public/        Extension manifest, HTML entry points, and icons
-scripts/       Build and packaging script
-```
-
-To support a shop with more accurate product detection, add a `SiteAdapter` in `src/adapters/` and register it in `src/adapters/index.ts`. The button classifier remains generic, so an adapter is optional for basic purchase-intent detection.
-
-## Firefox publishing
-
-```bash
-npm run build
-npm run lint:ext
-```
-
-Upload `artifacts/spendemon-firefox-<version>.zip` through the [Firefox Developer Hub](https://addons.mozilla.org/developers/). For an AMO submission, provide the repository source and these reproducible build instructions:
+You need a current Node.js LTS and npm.
 
 ```bash
 npm ci
 npm run build
 ```
 
-Firefox uses `background.scripts`; Chrome and Chromium use `background.service_worker`. The build script creates the appropriate manifest for each target.
+This creates `dist/` for Firefox, `dist-chromium/` for Chrome and Chromium, and versioned ZIP files in `artifacts/`.
 
-## Safety boundaries
+In Firefox, open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `dist/manifest.json`. In Chrome or Chromium, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick `dist-chromium/`.
 
-- Spendemon pauses interaction; it never makes a purchase decision for the user.
-- The original click is replayed at most once, and only after an explicit “continue” choice.
-- Fully embedded payment flows inside iframes are deliberately left untouched.
-- The extension never uses prices or shopping totals in its messaging or scoring.
+<details>
+<summary>Working on it</summary>
+
+```bash
+npm run build:dev     # development build with sourcemaps
+npm run format        # format everything with Prettier
+npm run format:check
+npm run typecheck
+npm test              # Vitest
+```
+
+The content script (`src/content/`) classifies clicks and draws the dialog inside a closed Shadow DOM, so the shop's CSS can't touch it. It traps keyboard focus while open and respects `prefers-reduced-motion`. The background worker (`src/background/`) keeps state in local storage, and the popup, settings and archive in `src/ui/` read the same state.
+
+To give a shop better product detection, add a `SiteAdapter` in `src/adapters/` and register it in `src/adapters/index.ts`. Purchase buttons are still recognised without one.
+
+</details>
+
+<details>
+<summary>Publishing on Firefox Add-ons</summary>
+
+```bash
+npm run build
+npm run lint:ext
+```
+
+`lint:ext` and `sign` call `web-ext`, which isn't a dev dependency, so install it first (`npm install -g web-ext`).
+
+Upload `artifacts/spendemon-firefox-<version>.zip` through the [Firefox Developer Hub](https://addons.mozilla.org/developers/). Reviewers get the source and rebuild it with `npm ci` and `npm run build`.
+
+The build script writes a manifest for each target: Firefox uses `background.scripts`, Chrome and Chromium use `background.service_worker`.
+
+</details>
